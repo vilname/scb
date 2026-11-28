@@ -27,9 +27,6 @@ class Order
     #[ORM\Column(enumType: OrderStatus::class)]
     private OrderStatus $status;
 
-    /**
-     * Сумма заказа в копейках.
-     */
     #[ORM\Column(type: 'integer')]
     private int $total = 0;
 

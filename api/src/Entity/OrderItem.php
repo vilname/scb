@@ -26,10 +26,6 @@ class OrderItem
     #[ORM\Column(type: 'integer')]
     private int $quantity;
 
-    /**
-     * Цена на момент заказа в копейках.
-     * Это ВАЖНО: цена товара может измениться, но в заказе она должна остаться прежней.
-     */
     #[ORM\Column(type: 'integer')]
     private int $price;
 
