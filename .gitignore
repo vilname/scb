@@ -1,0 +1,7 @@
+.idea
+composer.phar
+
+/api/.env
+/api/.env.dev
+/api/vendor
+/api/var
