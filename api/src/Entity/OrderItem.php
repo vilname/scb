@@ -23,11 +23,11 @@ class OrderItem
     #[ORM\JoinColumn(nullable: false)]
     private Product $product;
 
-    #[ORM\Column(type: 'integer')]
-    private int $quantity;
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    private int $quantity = 0;
 
-    #[ORM\Column(type: 'integer')]
-    private int $price;
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    private int $price = 0;
 
     public function getId(): ?int
     {

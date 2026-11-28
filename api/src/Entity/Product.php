@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Unit\Enum\ProductStatus;
+use App\Util\Enum\ProductStatus;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -25,10 +25,10 @@ class Product
     #[ORM\Column(type: 'integer')]
     private int $price;
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: 'integer', options: ['comment' => 'Количество на складе'])]
     private int $stock;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 20, options: ['comment' => 'Единица измерения'])]
     private string $unit;
 
     #[ORM\Column(enumType: ProductStatus::class)]

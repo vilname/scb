@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Unit\Enum;
+namespace App\Util\Enum;
 
 enum OrderStatus: string
 {

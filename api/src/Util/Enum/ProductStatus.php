@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Unit\Enum;
+namespace App\Util\Enum;
 
 enum ProductStatus: string
 {
