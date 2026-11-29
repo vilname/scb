@@ -10,7 +10,7 @@ readonly class ListQuery
 {
     private ?string $sort;
     private ?string $order;
-    private ?int $categoryId;
+    private ?array $categoryIds;
     private ?ProductStatus $status;
     private ?string $searchNameOrSku;
     private ?int $minPrice;
@@ -20,11 +20,11 @@ readonly class ListQuery
     {
         $this->sort = $data['sort'] ?? 'name';
         $this->order = $data['order'] ?? 'asc';
-        $this->categoryId = $data['categoryId'] ?? null;
+        $this->categoryIds = !empty($data['categoryIds']) ? explode(",", $data['categoryIds']) : null;
         $this->status = !empty($data['status']) ? ProductStatus::from($data['status']) : null;
         $this->searchNameOrSku = $data['searchNameOrSku'] ?? null;
-        $this->minPrice = $data['minPrice'] ?? null;
-        $this->maxPrice = $data['maxPrice'] ?? null;
+        $this->minPrice = !empty($data['minPrice']) ? intval($data['minPrice']) : null;
+        $this->maxPrice = !empty($data['maxPrice']) ? intval($data['maxPrice']) : null;
     }
 
     public function getSort(): ?string
@@ -37,9 +37,9 @@ readonly class ListQuery
         return $this->order;
     }
 
-    public function getCategoryId(): ?int
+    public function getCategoryIds(): ?array
     {
-        return $this->categoryId;
+        return $this->categoryIds;
     }
 
     public function getStatus(): ?ProductStatus

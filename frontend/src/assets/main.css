@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+    /* Ваши кастомные цвета */
+    --color-primary: #4B6B8B;
+    --color-bg: #F5F5F5;
+}
+
+body {
+    background-color: var(--color-bg);
+}
+
+@theme {
+    /* --- Шрифты --- */
+    --font-sans: "Barlow", sans-serif;
+    --font-condensed: "Barlow Condensed", sans-serif;
+
+    /* --- Цвета (из спецификации 09) --- */
+    --color-surface: #f2f2f3;       /* Фон страницы */
+    --color-surface-2: #e9e9ea;     /* Поля ввода */
+    --color-neutral-900: #1d1f20;   /* Основной текст */
+    --color-neutral-500: #5d5d60;   /* Вторичный текст */
+    --color-neutral-200: #d9d9db;   /* Рамки */
+    --color-skeleton: #e7e7ea;      /* Скелетоны, фон */
+
+    --color-primary: #5980a6;       /* Кнопки, активное */
+    --color-primary-hover: #597ea3; /* Hover */
+    --color-primary-active: #416180;/* Pressed, ссылки */
+    --color-primary-tint: #eef6ff;  /* Выделение строки */
+
+    --color-error: #A8322D;         /* Ошибки */
+    --color-error-tint: #F8E9E8;    /* Фон ошибки */
+
+    /* --- Размеры шрифтов (Text Styles) --- */
+    /* H1 · Condensed 600 · 42 / 36 / 30 */
+    --text-h1: 42px;
+    --text-h1-tablet: 36px;
+    --text-h1-mobile: 30px;
+
+    /* H2 блока · Condensed 600 · 26 */
+    --text-h2: 26px;
+
+    /* Название товара · Condensed 600 · 21 */
+    --text-title: 21px;
+
+    /* Цена · Condensed 600 · 26 / 22 */
+    --text-price-lg: 26px;
+    --text-price-sm: 22px;
+
+    /* Кнопка · Condensed 600 · 15–17 */
+    --text-btn: 16px;
+
+    /* Body · Barlow 400 · 15 */
+    --text-body: 15px;
+
+    /* Small · Barlow 400 · 13 */
+    --text-small: 13px;
+
+    /* Артикул / label · Barlow 400 · 12 */
+    --text-label: 12px;
+
+    /* --- Скругления (по спецификации скругления = 0) --- */
+    --radius-none: 0px;
+}
+
+body {
+    background-color: var(--color-surface);
+    color: var(--color-neutral-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+.search-filter--text-small {
+    font-size: var(--text-small);
+    color: color-mix(in srgb, var(--color-neutral-900) 70%, transparent);
+    font-family: var(--font-condensed);
+}
+
+.search-filter--text-body {
+    font-size: var(--text-body);
+    font-family: var(--font-sans);
+}
+
+.search-filter--text-counter {
+    font-size: 14px;
+    font-family: var(--font-sans);
+    color: var(--color-neutral-500);
+}
+
+.filter-product {
+    width: 344px;
+}
+
+.search-filter {
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: 6px;
+}
+
+.search-filter--input {
+    /*border: 1px solid #d0d0d1;*/
+}
+
+.search-filter--input:focus {
+    background-color: var(--color-surface-2);
+
+}
+
+.search-filter--input:focus-visible {
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-none);
+}
+
+.product-filter--title {
+    font-size: var(--text-h2);
+}
+
+
+.text-body-15 {
+    font-size: 15px;
+    font-family: var(--font-sans);
+}
+
+
+.text-counter {
+    font-size: 14px;
+    font-family: var(--font-sans);
+    color: var(--color-neutral-500);
+}
+
+.product-filter--reset {
+    border: 1px solid var(--color-neutral-200);
+}

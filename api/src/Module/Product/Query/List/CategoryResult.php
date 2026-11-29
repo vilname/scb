@@ -6,10 +6,10 @@ namespace App\Module\Product\Query\List;
 
 use App\Entity\Category;
 
-readonly class CategoryResult
+class CategoryResult
 {
-    private int $id;
-    private string $name;
+    public int $id;
+    public string $name;
 
     public function __construct(Category $category)
     {

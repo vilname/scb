@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Unit\Abstract;
+namespace App\Util\Abstract;
 
 use App\Util\Abstract\Interface\CommandQueryInterface;
 use App\Util\Helper\ErrorHelper;

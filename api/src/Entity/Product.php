@@ -9,6 +9,9 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'products')]
+#[ORM\Index(name: 'idx_product_category', columns: ['category_id'])]
+#[ORM\Index(name: 'idx_product_status', columns: ['status'])]
+#[ORM\Index(name: 'idx_product_price', columns: ['price'])]
 class Product
 {
     #[ORM\Id]

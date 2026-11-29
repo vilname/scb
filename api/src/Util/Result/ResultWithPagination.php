@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Unit\Result;
+namespace App\Util\Result;
 
 class ResultWithPagination
 {

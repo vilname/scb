@@ -6,15 +6,15 @@ namespace App\Module\Product\Query\List;
 
 use App\Entity\Product;
 use App\Module\Product\Repository\ProductRepository;
-use App\Unit\Result\PaginationResult;
-use App\Unit\Result\ResultWithPagination;
 use App\Util\Dto\PaginationDto;
+use App\Util\Result\PaginationResult;
+use App\Util\Result\ResultWithPagination;
 
-readonly class ListHandler
+class ListHandler
 {
     public function __construct(
-        private ProductRepository    $productRepository,
-        private ResultWithPagination $paginationResult,
+        private readonly ProductRepository    $productRepository,
+        private readonly ResultWithPagination $paginationResult,
     ) {}
 
     public function handler(ListQuery $query, PaginationDto $pagination): ResultWithPagination

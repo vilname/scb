@@ -20,6 +20,9 @@ class Category
     #[ORM\Column(length: 100)]
     private string $name;
 
+    #[ORM\Column(options: ['default' => 0, 'comment' => 'Количество продуктов данной категории'])]
+    private int $count;
+
     /**
      * @var Collection<int, Product>
      */
@@ -51,6 +54,16 @@ class Category
         $this->name = $name;
     }
 
+    public function getCount(): int
+    {
+        return $this->count;
+    }
+
+    public function setCount(int $count): void
+    {
+        $this->count = $count;
+    }
+
     public function getProducts(): Collection
     {
         return $this->products;
@@ -73,5 +86,19 @@ class Category
         }
 
         return $this;
+    }
+
+    public function incrementCount(): void
+    {
+        $this->count++;
+    }
+
+    public function decrementCount(): void
+    {
+        $this->count--;
+
+        if ($this->count < 0) {
+            $this->count = 0;
+        }
     }
 }

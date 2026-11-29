@@ -26,6 +26,7 @@ class ProductRepository extends ServiceEntityRepository
     public function findByFilterAndPagination(ListQuery $query, PaginationDto $paginationDto): array
     {
         $builder = $this->createQueryBuilder('p')
+            ->addSelect('category')
             ->join('p.category', 'category');
 
         if (!empty($query->getSort())) {
@@ -44,9 +45,9 @@ class ProductRepository extends ServiceEntityRepository
     public function getCount(ListQuery $query): int
     {
         $builder = $this->createQueryBuilder('p')
-            ->select('count(f.id)');
+            ->select('count(p.id)');
 
-        if ($query->getCategoryId() !== null) {
+        if ($query->getCategoryIds() !== null) {
             $builder->join('p.category', 'category');
         }
 
@@ -59,9 +60,9 @@ class ProductRepository extends ServiceEntityRepository
 
     private function buildWhere(ListQuery $query, QueryBuilder $builder): void
     {
-        if ($query->getCategoryId() !== null) {
-            $builder->andWhere('category.id = :categoryId')
-                ->setParameter('categoryId', $query->getCategoryId());
+        if ($query->getCategoryIds() !== null) {
+            $builder->andWhere('category.id in (:categoryIds)')
+                ->setParameter('categoryIds', $query->getCategoryIds());
         }
 
         if ($query->getStatus() !== null) {
@@ -70,18 +71,22 @@ class ProductRepository extends ServiceEntityRepository
         }
 
         if ($query->getMinPrice() !== null) {
-            $builder->andWhere('p.price >= :price')
-                ->setParameter('price', $query->getMinPrice());
+            $builder->andWhere('p.price >= :minPrice')
+                ->setParameter('minPrice', $query->getMinPrice());
         }
 
         if ($query->getMaxPrice() !== null) {
-            $builder->andWhere('p.price <= :price')
-                ->setParameter('price', $query->getMaxPrice());
+            $builder->andWhere('p.price <= :maxPrice')
+                ->setParameter('maxPrice', $query->getMaxPrice());
         }
 
         if ($query->getSearchNameOrSku() !== null) {
-            $builder->andWhere('lower(p.name) LIKE lower(:nameOrSku)');
-            $builder->orWhere('lower(p.sku) LIKE lower(:nameOrSku)');
+            $builder->andWhere(
+                $builder->expr()->orX(
+                    $builder->expr()->like('lower(p.name)', 'lower(:nameOrSku)'),
+                    $builder->expr()->like('lower(p.sku)', 'lower(:nameOrSku)')
+                )
+            );
             $builder->setParameter('nameOrSku', '%'.$query->getSearchNameOrSku().'%');
         }
 

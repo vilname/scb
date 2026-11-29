@@ -6,7 +6,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Category;
 use App\Entity\Product;
-use App\Unit\Enum\ProductStatus;
+use App\Util\Enum\ProductStatus;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
@@ -20,6 +20,7 @@ class CategoryProductFixtures extends Fixture
         foreach ($categoryNames as $name) {
             $category = new Category();
             $category->setName($name);
+            $category->setCount(0);
             $manager->persist($category);
             $categories[] = $category;
         }
@@ -41,7 +42,10 @@ class CategoryProductFixtures extends Fixture
             $product->setUnit($units[array_rand($units)]);
             $product->setStatus($statuses[array_rand($statuses)]);
 
-            $product->setCategory($categories[array_rand($categories)]);
+            $category = $categories[array_rand($categories)];
+            $product->setCategory($category);
+
+            $category->incrementCount();
 
             $manager->persist($product);
         }

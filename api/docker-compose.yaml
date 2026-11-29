@@ -56,4 +56,5 @@ volumes:
 
 networks:
     app_network:
+        name: shared_network
         driver: bridge

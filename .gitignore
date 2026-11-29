@@ -3,5 +3,10 @@ composer.phar
 
 /api/.env
 /api/.env.dev
+/api/.env.test
+/api/.phpunit.cache
 /api/vendor
 /api/var
+
+/frontend/.env
+/frontend/node_modules

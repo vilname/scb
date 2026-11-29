@@ -1,36 +1,21 @@
 <?php
 
-namespace App\Unit\Result;
+namespace App\Util\Result;
 
 use App\Util\Dto\PaginationDto;
 
-readonly class PaginationResult
+class PaginationResult
 {
-    private int $page;
+    public int $page;
 
-    private int $limit;
+    public int $limit;
 
-    private int $total;
+    public int $total;
 
     public function __construct(int $total, PaginationDto $paginationDto)
     {
         $this->page = $paginationDto->page;
         $this->limit = $paginationDto->limit;
         $this->total = $total;
-    }
-
-    public function getPage(): int
-    {
-        return $this->page;
-    }
-
-    public function getLimit(): int
-    {
-        return $this->limit;
-    }
-
-    public function getTotal(): int
-    {
-        return $this->total;
     }
 }

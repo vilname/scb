@@ -6,16 +6,16 @@ namespace App\Module\Product\Query\List;
 
 use App\Entity\Product;
 
-readonly class ListResult
+class ListResult
 {
-    private int $id;
-    private string $sku;
-    private string $name;
-    private int $price;
-    private int $stock;
-    private string $unit;
-    private string $status;
-    private CategoryResult $category;
+    public int $id;
+    public string $sku;
+    public string $name;
+    public int $price;
+    public int $stock;
+    public string $unit;
+    public string $status;
+    public CategoryResult $category;
 
     public function __construct(Product $product)
     {
