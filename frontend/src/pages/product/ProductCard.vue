@@ -5,13 +5,16 @@ import {
   getProductAvailabilityText,
   getProductAvailabilityClasses,
 } from "@/utils/productStatus.js";
+import { useAddToOrder } from '@/utils/useAddToOrder';
 import type { Product } from '@/types/api';
 
 const props = defineProps<{
   product: Product;
 }>();
+const emit = defineEmits<{ (e: 'order-created'): void }>();
 
 const quantity = ref(1);
+const { isSubmitting, addToOrder } = useAddToOrder();
 
 const formattedPrice = computed(() => {
   return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 }).format(props.product.price);
@@ -24,6 +27,12 @@ const isOutOfStock = computed(() => props.product.status === 'out_of_stock');
 const stockText = computed(() => {
   return isOutOfStock.value ? 'нет в наличии' : `остаток ${props.product.stock} ${props.product.unit}`;
 });
+
+async function handleAddToOrder() {
+  if (isOutOfStock.value) return;
+  const ok = await addToOrder(props.product, quantity.value);
+  if (ok) emit('order-created');
+}
 </script>
 
 <template>
@@ -63,12 +72,14 @@ const stockText = computed(() => {
         />
 
         <button
-            class="flex-grow text-white h-10 flex items-center justify-center btn-blue hover:opacity-90 transition-opacity font-medium"
+            class="flex-grow text-white h-10 flex items-center justify-center btn-blue hover:opacity-90 transition-opacity font-medium disabled:opacity-50"
             :class="{ 'w-full': isOutOfStock }"
-            :disabled="isOutOfStock"
+            :disabled="isOutOfStock || isSubmitting"
+            @click="handleAddToOrder"
         >
-          <span v-if="!isOutOfStock">В заказ</span>
-          <span v-else>Нет в наличии</span>
+          <span v-if="isOutOfStock">Нет в наличии</span>
+          <span v-else-if="isSubmitting">Отправка...</span>
+          <span v-else>В заказ</span>
         </button>
       </div>
     </div>

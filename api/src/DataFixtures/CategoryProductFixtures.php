@@ -31,9 +31,11 @@ class CategoryProductFixtures extends Fixture
         $statuses = [ProductStatus::ACTIVE, ProductStatus::ARCHIVED, ProductStatus::OUT_OF_STOCK];
 
         for ($i = 1; $i <= 1200; $i++) {
+            $category = $categories[array_rand($categories)];
+
             $product = new Product();
             $product->setSku('SKU-' . str_pad((string)$i, 5, '0', STR_PAD_LEFT));
-            $product->setName('Товар ' . $i . ' (' . $categoryNames[array_rand($categoryNames)] . ')');
+            $product->setName('Товар ' . $i . ' (' . $category->getName() . ')');
 
             $product->setPrice(random_int(1100, 100000));
 
@@ -42,7 +44,7 @@ class CategoryProductFixtures extends Fixture
             $product->setUnit($units[array_rand($units)]);
             $product->setStatus($statuses[array_rand($statuses)]);
 
-            $category = $categories[array_rand($categories)];
+
             $product->setCategory($category);
 
             $category->incrementCount();

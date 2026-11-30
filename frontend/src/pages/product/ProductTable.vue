@@ -6,13 +6,16 @@ import {
   getProductStatusText
 } from "@/utils/productStatus.js";
 import QuantityInput from "@/components/ui/QuantityInput.vue";
+import { useAddToOrder } from '@/utils/useAddToOrder';
 
 const props = defineProps({
   products: { type: Array, required: true },
   sort: { type: String, default: '' } // <-- 1. Принимаем текущую сортировку
 });
 
-const emit = defineEmits(['update:sort']);
+const emit = defineEmits(['update:sort', 'order-created']);
+
+const { submittingId, addToOrder } = useAddToOrder();
 
 function formatPrice(price) {
   return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 }).format(price);
@@ -33,6 +36,15 @@ function getSortIcon(field) {
 }
 
 const productQuantities = reactive({});
+
+async function handleAddToOrder(product) {
+  const qty = productQuantities[product.id] ?? 1;
+  const ok = await addToOrder(product, qty);
+  if (ok) {
+    productQuantities[product.id] = 1;
+    emit('order-created');
+  }
+}
 </script>
 
 <template>
@@ -73,14 +85,14 @@ const productQuantities = reactive({});
         <td class="p-3 text-gray-500 whitespace-nowrap">{{ product.category.name }}</td>
         <td class="p-3">
           <span
-              class="border px-2 py-1 text-xs z-10 whitespace-nowrap"
+              class="border px-2 py-1 font-body z-10 whitespace-nowrap"
               :class="getProductAvailabilityClasses(product.status)"
           >
             {{ getProductAvailabilityText(product.status) }}
           </span>
         </td>
         <td class="p-3 text-right text-gray-700 whitespace-nowrap">
-          {{ product.stock }} <span class="text-gray-400 text-xs">{{ product.unit }}</span>
+          {{ product.stock }} <span class="text-gray-400 font-body">{{ product.unit }}</span>
         </td>
         <td class="p-3 text-right font-bold text-gray-900 whitespace-nowrap">{{ formatPrice(product.price) }}</td>
         <td class="p-3 text-center">
@@ -95,14 +107,16 @@ const productQuantities = reactive({});
         <td class="p-3 text-center">
           <button
               v-if="product.status === 'active'"
-              class="bg-[#4B6B8B] text-white px-4 py-1.5 rounded text-xs hover:bg-blue-800 transition-colors flex items-center justify-center mx-auto whitespace-nowrap w-full"
+              @click="handleAddToOrder(product)"
+              :disabled="submittingId === product.id"
+              class="bg-[#4B6B8B] text-white px-4 py-1.5 font-body transition-colors flex items-center hover:opacity-90 justify-center mx-auto whitespace-nowrap w-full disabled:opacity-50"
           >
-            В заказ
+            {{ submittingId === product.id ? '...' : 'В заказ' }}
           </button>
 
           <span
               v-else
-              class="text-gray-500 text-sm block text-center py-1.5"
+              class="text-gray-500 font-body block text-center py-1.5"
           >
             {{ getProductStatusText(product.status) }}
           </span>

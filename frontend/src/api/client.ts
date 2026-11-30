@@ -23,5 +23,17 @@ export const api = {
             throw new Error('Ошибка при загрузке категорий');
         }
         return response.json();
-    }
+    },
+
+    async createOrder(items: Array<{ productId: number; quantity: number }>) {
+        const response = await fetch(`${BASE_URL}/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(items),
+        });
+        if (!response.ok) {
+            throw new Error(`Ошибка создания заказа: ${response.status}`);
+        }
+        return response.json();
+    },
 };

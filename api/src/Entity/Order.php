@@ -8,7 +8,9 @@ use App\Util\Enum\OrderStatus;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use DateTimeImmutable;
 
+#[ORM\HasLifecycleCallbacks]
 #[ORM\Entity]
 #[ORM\Table(name: 'orders')]
 class Order
@@ -22,7 +24,7 @@ class Order
     private int $dealerId;
 
     #[ORM\Column(type: 'datetime_immutable')]
-    private \DateTimeImmutable $createdAt;
+    private DateTimeImmutable $createdAt;
 
     #[ORM\Column(enumType: OrderStatus::class)]
     private OrderStatus $status;
@@ -60,14 +62,15 @@ class Order
         $this->dealerId = $dealerId;
     }
 
-    public function getCreatedAt(): \DateTimeImmutable
+    public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): void
+    #[ORM\PrePersist]
+    public function setCreatedAt(): void
     {
-        $this->createdAt = $createdAt;
+        $this->createdAt = new DateTimeImmutable();
     }
 
     public function getStatus(): OrderStatus
@@ -112,5 +115,11 @@ class Order
         }
 
         return $this;
+    }
+
+    public function createMap(int $dealerId, OrderStatus $status): void
+    {
+        $this->dealerId = $dealerId;
+        $this->status = $status;
     }
 }

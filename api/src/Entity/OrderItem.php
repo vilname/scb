@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Module\Order\Command\Create\CreateCommand;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -77,5 +78,12 @@ class OrderItem
     public function setPrice(int $price): void
     {
         $this->price = $price;
+    }
+
+    public function createMap(CreateCommand $command, Product $product): void
+    {
+        $this->setProduct($product);
+        $this->setPrice($product->getPrice());
+        $this->setQuantity($command->quantity);
     }
 }

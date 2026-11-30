@@ -6,7 +6,7 @@ import SidebarFilters from './pages/product/SidebarFilters.vue';
 import ActiveFilters from './pages/product/ActiveFilters.vue';
 import AppHeader from './components/layout/AppHeader.vue';
 import BasePagination from './components/ui/BasePagination.vue';
-import { api } from './api/client';
+import { api } from './api/client.ts';
 import type { Product, Pagination, Category, ActiveFilter } from './types/api';
 
 const products = ref<Product[]>([]);

@@ -7,4 +7,8 @@ namespace App\Util;
 class Constant
 {
     const int LIMIT_DEFAULT = 10;
+    const int DEALER_ID = 1;
+
+    const string POSITIVE_ERROR_MESSAGE = 'Количество должно быть больше нуля';
+    const string PRODUCT_LESS_THAN_ZERO_EXCEPTION = 'Продуктов не может быть на складе меньше нуля';
 }
