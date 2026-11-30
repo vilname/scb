@@ -24,3 +24,9 @@ export interface Product {
     status: 'active' | 'out_of_stock' | 'archived';
     category: Category;
 }
+
+export interface ActiveFilter {
+    type: 'categoryIds' | 'status' | 'price' | 'searchNameOrSku';
+    value?: number | string;
+    label?: string;
+}

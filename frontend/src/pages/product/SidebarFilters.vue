@@ -54,7 +54,7 @@ function resetFilters() {
 </script>
 
 <template>
-  <aside class="bg-white p-4 border border-gray-200 rounded product-filter">
+  <aside class="bg-white p-4 product-filter">
     <h2 class="text-base font-bold mb-4 flex justify-between items-center product-filter--title">
       Фильтры
     </h2>

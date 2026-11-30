@@ -88,7 +88,6 @@ body {
 }
 
 .filter-product {
-    width: 344px;
 }
 
 .search-filter {
@@ -107,8 +106,12 @@ body {
 }
 
 .search-filter--input:focus-visible {
-    border: 1px solid var(--color-neutral-200);
+    border: 2px solid var(--color-neutral-200);
     border-radius: var(--radius-none);
+}
+
+.product-filter {
+    border: 2px solid var(--color-neutral-200);
 }
 
 .product-filter--title {
@@ -129,5 +132,41 @@ body {
 }
 
 .product-filter--reset {
+    border: 2px solid var(--color-neutral-200);
+}
+
+.active-filter--item {
+    border: 2px solid var(--color-neutral-200);
+}
+
+.btn-blue {
+    background-color: var(--color-primary);
+}
+
+.btn-blue:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.default-border-1 {
     border: 1px solid var(--color-neutral-200);
+}
+
+.default-border-2 {
+    border: 2px solid var(--color-neutral-200);
+}
+
+.font-small {
+    font-size: var(--text-small);
+}
+
+.font-body {
+    font-size: var(--text-body);
+}
+
+.font-price {
+    font-size: var(--text-price-lg);
+}
+
+.font-title {
+    font-size: var(--text-title);
 }

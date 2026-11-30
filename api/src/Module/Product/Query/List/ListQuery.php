@@ -9,19 +9,21 @@ use App\Util\Enum\ProductStatus;
 readonly class ListQuery
 {
     private ?string $sort;
-    private ?string $order;
-    private ?array $categoryIds;
-    private ?ProductStatus $status;
+    private array $categoryIds;
+
+    /**
+     * @var ProductStatus[]
+     */
+    private array $statuses;
     private ?string $searchNameOrSku;
     private ?int $minPrice;
     private ?int $maxPrice;
 
     public function __construct(array $data = [])
     {
-        $this->sort = $data['sort'] ?? 'name';
-        $this->order = $data['order'] ?? 'asc';
-        $this->categoryIds = !empty($data['categoryIds']) ? explode(",", $data['categoryIds']) : null;
-        $this->status = !empty($data['status']) ? ProductStatus::from($data['status']) : null;
+        $this->sort = $data['sort'] ?? 'name:asc';
+        $this->categoryIds = !empty($data['categoryIds']) ? explode(",", $data['categoryIds']) : [];
+        $this->statuses = !empty($data['statuses']) ? array_map(fn(string $status) => ProductStatus::from($status), $data['statuses'])  : [];
         $this->searchNameOrSku = $data['searchNameOrSku'] ?? null;
         $this->minPrice = !empty($data['minPrice']) ? intval($data['minPrice']) : null;
         $this->maxPrice = !empty($data['maxPrice']) ? intval($data['maxPrice']) : null;
@@ -32,19 +34,14 @@ readonly class ListQuery
         return $this->sort;
     }
 
-    public function getOrder(): ?string
-    {
-        return $this->order;
-    }
-
-    public function getCategoryIds(): ?array
+    public function getCategoryIds(): array
     {
         return $this->categoryIds;
     }
 
-    public function getStatus(): ?ProductStatus
+    public function getStatuses(): array
     {
-        return $this->status;
+        return $this->statuses;
     }
 
     public function getSearchNameOrSku(): ?string

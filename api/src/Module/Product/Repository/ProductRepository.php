@@ -30,7 +30,7 @@ class ProductRepository extends ServiceEntityRepository
             ->join('p.category', 'category');
 
         if (!empty($query->getSort())) {
-            $this->buildSort($query->getSort(), $query->getOrder(), $builder);
+            $this->buildSort($query->getSort(), $builder);
         }
 
         $this->buildWhere($query, $builder);
@@ -60,14 +60,14 @@ class ProductRepository extends ServiceEntityRepository
 
     private function buildWhere(ListQuery $query, QueryBuilder $builder): void
     {
-        if ($query->getCategoryIds() !== null) {
+        if (count($query->getCategoryIds()) !== 0) {
             $builder->andWhere('category.id in (:categoryIds)')
                 ->setParameter('categoryIds', $query->getCategoryIds());
         }
 
-        if ($query->getStatus() !== null) {
-            $builder->andWhere('p.status = :status')
-                ->setParameter('status', $query->getStatus()->value);
+        if (count($query->getStatuses()) !== 0) {
+            $builder->andWhere('p.status in (:statuses)')
+                ->setParameter('statuses', $query->getStatuses());
         }
 
         if ($query->getMinPrice() !== null) {
@@ -92,23 +92,25 @@ class ProductRepository extends ServiceEntityRepository
 
     }
 
-    public function buildSort(string $sort, string $order, QueryBuilder $builder): void
+    public function buildSort(string $sort, QueryBuilder $builder): void
     {
-        switch ($sort) {
+        $arrSort = explode(':', $sort);
+
+        switch ($arrSort[0]) {
             case 'category.name':
-                $builder->orderBy('category.name', $order);
+                $builder->orderBy('category.name', $arrSort[1]);
                 break;
             case 'p.status':
-                $builder->orderBy('p.status', $order);
+                $builder->orderBy('p.status', $arrSort[1]);
                 break;
             case 'p.price':
-                $builder->orderBy('p.price', $order);
+                $builder->orderBy('p.price', $arrSort[1]);
                 break;
             case 'p.name':
-                $builder->orderBy('p.name', $order);
+                $builder->orderBy('p.name', $arrSort[1]);
                 break;
             case 'p.sku':
-                $builder->orderBy('p.sku', $order);
+                $builder->orderBy('p.sku', $arrSort[1]);
                 break;
         }
     }
