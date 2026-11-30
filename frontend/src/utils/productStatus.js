@@ -5,14 +5,12 @@
  */
 export function getProductStatusText(status) {
     switch (status) {
-        case 'active':
-            return 'В наличии';
         case 'out_of_stock':
             return 'Нет в наличии';
         case 'archived':
-            return 'Архив';
+            return 'Снят с продажи';
         default:
-            return 'Неизвестно';
+            return 'В наличии';
     }
 }
 
@@ -27,8 +25,10 @@ export function getProductAvailabilityText(status) {
     switch (status) {
         case 'active':
             return 'В наличии';
-        default:
+        case 'out_of_stock':
             return 'Нет в наличии';
+        default:
+            return 'Архив';
     }
 }
 
@@ -41,8 +41,10 @@ export function getProductAvailabilityText(status) {
 export function getProductAvailabilityClasses(status) {
     switch (status) {
         case 'active':
-            return 'bg-blue-50 text-blue-700 border-blue-200';
+            return 'bg-blue-50 border-none';
+        case 'out_of_stock':
+            return 'bg-white text-blue-color border-blue-color';
         default:
-            return 'bg-white text-gray-500 border-gray-300';
+            return 'border-gray-200 border-none';
     }
 }

@@ -32,15 +32,15 @@ function toggleCategory(id) {
 }
 
 function toggleStatus(code) {
-  const currentStatuses = Array.isArray(localFilters.value.status)
-      ? localFilters.value.status
+  const currentStatuses = Array.isArray(localFilters.value.statuses)
+      ? localFilters.value.statuses
       : [];
 
   const newStatuses = currentStatuses.includes(code)
       ? currentStatuses.filter(s => s !== code)
       : [...currentStatuses, code];
 
-  localFilters.value.status = newStatuses.length > 0 ? newStatuses : null;
+  localFilters.value.statuses = newStatuses.length > 0 ? newStatuses : null;
 }
 
 function applyFilters() {
@@ -48,13 +48,13 @@ function applyFilters() {
 }
 
 function resetFilters() {
-  localFilters.value = { ...localFilters.value, categoryIds: null, status: null, minPrice: null, maxPrice: null, searchNameOrSku: '' };
+  localFilters.value = { ...localFilters.value, categoryIds: null, statuses: null, minPrice: null, maxPrice: null, searchNameOrSku: '' };
   emit('reset:filters');
 }
 </script>
 
 <template>
-  <aside class="bg-white p-4 product-filter">
+  <aside class="p-4 product-filter">
     <h2 class="text-base font-bold mb-4 flex justify-between items-center product-filter--title">
       Фильтры
     </h2>
@@ -123,7 +123,7 @@ function resetFilters() {
             v-for="statusItem in PRODUCT_STATUS_LIST"
             :key="statusItem.code"
             :label="statusItem.label"
-            :model-value="Array.isArray(localFilters.status) && localFilters.status.includes(statusItem.code)"
+            :model-value="Array.isArray(localFilters.statuses) && localFilters.statuses.includes(statusItem.code)"
             @update:model-value="toggleStatus(statusItem.code)"
         />
 

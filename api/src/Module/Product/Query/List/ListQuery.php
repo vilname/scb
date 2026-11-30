@@ -23,7 +23,7 @@ readonly class ListQuery
     {
         $this->sort = $data['sort'] ?? 'name:asc';
         $this->categoryIds = !empty($data['categoryIds']) ? explode(",", $data['categoryIds']) : [];
-        $this->statuses = !empty($data['statuses']) ? array_map(fn(string $status) => ProductStatus::from($status), $data['statuses'])  : [];
+        $this->statuses = !empty($data['statuses']) ? array_map(fn(string $status) => ProductStatus::from($status), explode(",", $data['statuses'])) : [];
         $this->searchNameOrSku = $data['searchNameOrSku'] ?? null;
         $this->minPrice = !empty($data['minPrice']) ? intval($data['minPrice']) : null;
         $this->maxPrice = !empty($data['maxPrice']) ? intval($data['maxPrice']) : null;

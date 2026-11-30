@@ -4,6 +4,8 @@ import ProductCard from './pages/product/ProductCard.vue';
 import ProductTable from './pages/product/ProductTable.vue';
 import SidebarFilters from './pages/product/SidebarFilters.vue';
 import ActiveFilters from './pages/product/ActiveFilters.vue';
+import AppHeader from './components/layout/AppHeader.vue';
+import BasePagination from './components/ui/BasePagination.vue';
 import { api } from './api/client';
 import type { Product, Pagination, Category, ActiveFilter } from './types/api';
 
@@ -25,7 +27,7 @@ const filters = ref<{
   maxPrice: number | null;
 }>({
   page: 1,
-  limit: 12,
+  limit: 10,
   sort: 'p.name:asc',
   searchNameOrSku: '',
   categoryIds: [],
@@ -118,14 +120,33 @@ function onResetFilters() {
   };
   loadProducts();
 }
+
+function changeLimit(newLimit: number) {
+  filters.value.limit = newLimit;
+  filters.value.page = 1;
+  loadProducts();
+}
+
+function onSortChange(newSort: string) {
+  filters.value.sort = newSort;
+  filters.value.page = 1;
+  loadProducts();
+}
 </script>
 
 <template>
-  <div class="min-h-screen font-sans bg-[#F5F5F5]">
-    <main class="container mx-auto px-4 py-6">
-      <!-- Заголовок -->
-      <div class="mb-6 flex justify-between items-end">
-        <!-- ... -->
+  <div class="min-h-screen font-sans body-container">
+
+    <main class="container mx-auto px-8 py-6 product">
+      <AppHeader />
+
+      <div class="mb-6 mt-8 flex  items-end">
+        <h1 class="text-h1 font-condensed font-bold text-neutral-900">
+          Каталог металлопроката
+        </h1>
+        <span class="text-neutral-500 font-body ml-4 mb-3 leading-normal">
+          {{ pagination.total }} товара
+        </span>
       </div>
 
       <!-- Основной контейнер: Сайдбар слева, Контент справа -->
@@ -218,12 +239,22 @@ function onResetFilters() {
               <ProductCard v-for="product in products" :key="product.id" :product="product" />
             </div>
 
-            <ProductTable v-else :products="products" />
+            <ProductTable
+                v-else
+                :products="products"
+                :sort="filters.sort"
+                @update:sort="onSortChange"
+            />
 
             <!-- Пагинация -->
-            <div class="flex justify-between items-center mt-4 bg-white p-3 border border-gray-200">
-              <!-- ... -->
-            </div>
+            <BasePagination
+                :current-page="filters.page"
+                :total-pages="Math.ceil(pagination.total / pagination.limit)"
+                :limit="filters.limit"
+                :total-items="pagination.total"
+                @update:current-page="changePage"
+                @update:limit="changeLimit"
+            />
           </template>
         </div>
       </div>

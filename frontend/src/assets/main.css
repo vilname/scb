@@ -143,6 +143,14 @@ body {
     background-color: var(--color-primary);
 }
 
+.text-blue-color {
+    color: var(--color-primary);
+}
+
+.border-blue-color {
+    border-color: var(--color-primary);
+}
+
 .btn-blue:hover {
     background-color: var(--color-primary-hover);
 }
@@ -153,6 +161,14 @@ body {
 
 .default-border-2 {
     border: 2px solid var(--color-neutral-200);
+}
+
+.default-border-bottom-2 {
+    border-bottom: 2px solid var(--color-neutral-200);
+}
+
+.default-border-right-2 {
+    border-right: 2px solid var(--color-neutral-200);
 }
 
 .font-small {
@@ -169,4 +185,16 @@ body {
 
 .font-title {
     font-size: var(--text-title);
+}
+
+.product {
+    background-color: var(--color-surface);
+}
+
+.body-container {
+    background-color: #e4e4e6;
+}
+
+.selected-lines {
+    background-color: var(--color-primary-tint);
 }

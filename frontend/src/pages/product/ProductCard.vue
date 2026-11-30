@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import QuantityInput from '@/components/ui/QuantityInput.vue';
 import {
   getProductAvailabilityText,
   getProductAvailabilityClasses,
@@ -11,18 +12,6 @@ const props = defineProps<{
 }>();
 
 const quantity = ref(1);
-
-function decreaseQuantity() {
-  if (quantity.value > 1) {
-    quantity.value--;
-  }
-}
-
-function increaseQuantity() {
-  if (quantity.value < props.product.stock) {
-    quantity.value++;
-  }
-}
 
 const formattedPrice = computed(() => {
   return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 }).format(props.product.price);
@@ -38,12 +27,12 @@ const stockText = computed(() => {
 </script>
 
 <template>
-  <article class="bg-white default-border-1 flex flex-col h-full hover:shadow-md transition-shadow">
+  <article class="default-border-1 flex flex-col h-full hover:shadow-md transition-shadow">
     <!-- Изображение -->
     <div class="relative h-48 bg-gray-50 flex flex-col items-center justify-center border-b border-gray-200 overflow-hidden">
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
       <span
-          class="absolute top-2 left-2 border px-2 py-1 rounded text-xs z-10"
+          class="absolute top-2 left-2 border px-2 py-1 text-xs z-10"
           :class="statusClasses"
       >
         {{ statusText }}
@@ -66,19 +55,12 @@ const stockText = computed(() => {
       </div>
 
       <div class="mt-auto pt-4 flex items-end justify-between gap-2">
-        <div v-if="!isOutOfStock" class="flex items-center justify-between default-border-2 h-10 w-28 shrink-0 bg-white">
-          <button
-              @click="decreaseQuantity"
-              class="px-3 h-full bg-gray-50 hover:bg-gray-100 text-gray-600 transition-colors"
-              :disabled="quantity <= 1"
-          >-</button>
-          <span class="text-sm font-medium">{{ quantity }} <span class="text-gray-500">{{props.product.unit}}</span></span>
-          <button
-              @click="increaseQuantity"
-              class="px-3 h-full bg-gray-50 hover:bg-gray-100 text-gray-600 transition-colors"
-              :disabled="quantity >= props.product.stock"
-          >+</button>
-        </div>
+        <QuantityInput
+            v-if="!isOutOfStock"
+            v-model="quantity"
+            :max="props.product.stock"
+            :unit="props.product.unit"
+        />
 
         <button
             class="flex-grow text-white h-10 flex items-center justify-center btn-blue hover:opacity-90 transition-opacity font-medium"

@@ -49,7 +49,7 @@ const isChecked = computed({
           :class="[
               isChecked
                   ? 'bg-primary border-primary'
-                  : 'bg-white border-neutral-200 group-hover:border-primary/50',
+                  : 'bg-surface border-neutral-200 group-hover:border-primary/50',
               disabled ? 'bg-neutral-100' : ''
           ]"
       >
