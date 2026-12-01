@@ -122,4 +122,16 @@ class Product
 
         return $this;
     }
+
+    public function addCountStock(int $count): void
+    {
+        $this->setStock($this->getStock() + $count);
+        $this->getCategory()->setCount($this->getCategory()->getCount() + $count);
+    }
+
+    public function downCountStock(int $count): void
+    {
+        $this->setStock($this->getStock() - $count);
+        $this->getCategory()->setCount($this->getCategory()->getCount() - $count);
+    }
 }

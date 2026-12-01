@@ -1,15 +1,13 @@
 <script setup>
-// В будущем здесь можно принимать пропсы, например, количество товаров в корзине
 import { computed } from 'vue';
 
-// Пример данных (пока захардкожено, потом можно брать из Pinia/store)
-const cartCount = 4;
-const cartSum = 85800;
-const companyName = "ООО «СтройКомплект»";
-const managerName = "Дилер № 2087";
+const props = defineProps({
+  orderSummary: { type: Object, default: null }
+});
 
-const formattedCartSum = computed(() => {
-  return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 }).format(cartSum);
+const formattedSum = computed(() => {
+  if (!props.orderSummary) return '';
+  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(props.orderSummary.total);
 });
 </script>
 
@@ -54,9 +52,12 @@ const formattedCartSum = computed(() => {
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
 
-          <div class="flex items-center gap-2 font-condensed text-[15px] font-semibold">
-            <span>Заказ · {{ cartCount }} поз · {{ formattedCartSum }}</span>
-          </div>
+          <span v-if="orderSummary">
+            Заказ · {{ orderSummary.itemsCount }} поз. · {{ formattedSum }} ₽
+          </span>
+              <span v-else>
+            Заказ
+          </span>
         </button>
       </div>
 

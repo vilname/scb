@@ -39,10 +39,14 @@ const productQuantities = reactive({});
 
 async function handleAddToOrder(product) {
   const qty = productQuantities[product.id] ?? 1;
-  const ok = await addToOrder(product, qty);
-  if (ok) {
+  const result = await addToOrder(product, qty);
+
+  if (result.success) {
     productQuantities[product.id] = 1;
-    emit('order-created');
+    emit('order-created', {
+      itemsCount: qty,
+      total: result.itemTotal
+    });
   }
 }
 </script>

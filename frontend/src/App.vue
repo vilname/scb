@@ -132,13 +132,20 @@ function onSortChange(newSort: string) {
   filters.value.page = 1;
   loadProducts();
 }
+
+const lastOrderSummary = ref<{ itemsCount: number; total: number } | null>(null);
+
+function handleOrderCreated(payload: { itemsCount: number; total: number }) {
+
+  lastOrderSummary.value = payload;
+}
 </script>
 
 <template>
   <div class="min-h-screen font-sans body-container">
 
     <main class="container mx-auto px-8 py-6 product">
-      <AppHeader />
+      <AppHeader :order-summary="lastOrderSummary" />
 
       <div class="mb-6 mt-8 flex  items-end">
         <h1 class="text-h1 font-condensed font-bold text-neutral-900">
@@ -244,6 +251,7 @@ function onSortChange(newSort: string) {
                 :products="products"
                 :sort="filters.sort"
                 @update:sort="onSortChange"
+                @order-created="handleOrderCreated"
             />
 
             <!-- Пагинация -->
@@ -254,6 +262,7 @@ function onSortChange(newSort: string) {
                 :total-items="pagination.total"
                 @update:current-page="changePage"
                 @update:limit="changeLimit"
+                @order-created="handleOrderCreated"
             />
           </template>
         </div>

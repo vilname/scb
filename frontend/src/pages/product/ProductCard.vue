@@ -11,7 +11,7 @@ import type { Product } from '@/types/api';
 const props = defineProps<{
   product: Product;
 }>();
-const emit = defineEmits<{ (e: 'order-created'): void }>();
+const emit = defineEmits<{ (e: 'order-created', payload: { itemsCount: number; total: number }): void }>();
 
 const quantity = ref(1);
 const { isSubmitting, addToOrder } = useAddToOrder();
@@ -30,8 +30,16 @@ const stockText = computed(() => {
 
 async function handleAddToOrder() {
   if (isOutOfStock.value) return;
-  const ok = await addToOrder(props.product, quantity.value);
-  if (ok) emit('order-created');
+
+  const qty = quantity.value;
+  const result = await addToOrder(props.product, qty);
+
+  if (result.success) {
+    emit('order-created', {
+      itemsCount: qty,
+      total: result.itemTotal
+    });
+  }
 }
 </script>
 

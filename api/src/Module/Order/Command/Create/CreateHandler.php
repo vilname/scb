@@ -46,7 +46,7 @@ class CreateHandler
             $total = 0;
             foreach ($arrCommand as $command) {
                 $product = $productsWithKeyId[$command->productId];
-                $product->setStock($product->getStock() - $command->quantity);
+                $product->downCountStock($command->quantity);
 
                 $total += $product->getPrice() * $command->quantity;
 
@@ -54,7 +54,11 @@ class CreateHandler
                     throw new Exception(Constant::PRODUCT_LESS_THAN_ZERO_EXCEPTION);
                 }
 
-                $product->getCategory()->setCount($product->getCategory()->getCount() - $command->quantity);
+                if ($product->getStock() < $command->quantity) {
+                    $message = sprintf(Constant::EXCEEDS_AVAILABLE_QUANTITY_EXCEPTION, $product->getStock(), $product->getUnit());
+
+                    throw new Exception($message);
+                }
 
                 $orderItem = new OrderItem();
                 $orderItem->createMap($command, $product);
