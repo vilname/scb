@@ -7,10 +7,14 @@ RUN apk add --no-cache \
     libzip-dev \
     icu-dev \
     linux-headers \
+    librdkafka-dev \
     $PHPIZE_DEPS
 
 # Установка расширений PHP
 RUN docker-php-ext-install pdo_mysql zip intl
+
+RUN pecl install rdkafka \
+    && docker-php-ext-enable rdkafka
 
 # Установка Xdebug (рекомендуется официальный установщик или pecl)
 RUN pecl install xdebug && docker-php-ext-enable xdebug
