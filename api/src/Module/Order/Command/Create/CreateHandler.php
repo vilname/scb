@@ -50,10 +50,6 @@ class CreateHandler
 
                 $total += $product->getPrice() * $command->quantity;
 
-                if ($product->getStock() < 0) {
-                    throw new Exception(Constant::PRODUCT_LESS_THAN_ZERO_EXCEPTION);
-                }
-
                 if ($product->getStock() < $command->quantity) {
                     $message = sprintf(Constant::EXCEEDS_AVAILABLE_QUANTITY_EXCEPTION, $product->getStock(), $product->getUnit());
 

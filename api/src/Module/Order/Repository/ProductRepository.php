@@ -24,7 +24,7 @@ class ProductRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('p')
             ->addSelect('category')
-            ->join('p.category', 'category')
+            ->innerJoin('p.category', 'category')
             ->where('p.id IN (:ids)')
             ->setParameter('ids', $ids)
             ->getQuery()

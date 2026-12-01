@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Util\Constant;
 use App\Util\Enum\ProductStatus;
 use Doctrine\ORM\Mapping as ORM;
+use Exception;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'products')]
@@ -129,9 +131,16 @@ class Product
         $this->getCategory()->setCount($this->getCategory()->getCount() + $count);
     }
 
+    /**
+     * @throws Exception
+     */
     public function downCountStock(int $count): void
     {
         $this->setStock($this->getStock() - $count);
         $this->getCategory()->setCount($this->getCategory()->getCount() - $count);
+
+        if ($this->getStock() < 0) {
+            throw new Exception(Constant::PRODUCT_LESS_THAN_ZERO_EXCEPTION);
+        }
     }
 }
