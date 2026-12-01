@@ -1,0 +1,171 @@
+{
+  "info": {
+    "_postman_id": "001f12b9-a2e5-4860-a598-70a8227281f6",
+    "name": "scb",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "7211008"
+  },
+  "item": [
+    {
+      "name": "Список продуктов",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "sec-ch-ua-platform",
+            "value": "\"Windows\""
+          },
+          {
+            "key": "Referer",
+            "value": "http://localhost:3000/"
+          },
+          {
+            "key": "User-Agent",
+            "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 YaBrowser/26.11.0.0 Safari/537.36"
+          },
+          {
+            "key": "sec-ch-ua",
+            "value": "\"Chromium\";v=\"154\", \"YaBrowser\";v=\"26.11\", \"Not A(Brand\";v=\"99\", \"Yowser\";v=\"2.5\""
+          },
+          {
+            "key": "sec-ch-ua-mobile",
+            "value": "?0"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/api/v1/products?page=1&limit=12&sort=name&order=asc",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "12"
+            },
+            {
+              "key": "sort",
+              "value": "name"
+            },
+            {
+              "key": "order",
+              "value": "asc"
+            }
+          ]
+        },
+        "description": "Generated from cURL: curl --url 'http://localhost:8000/api/v1/products?page=1&limit=12&sort=p.name&order=asc' \\\r\n  -H 'sec-ch-ua-platform: \"Windows\"' \\\r\n  -H 'Referer: http://localhost:3000/' \\\r\n  -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 YaBrowser/26.11.0.0 Safari/537.36' \\\r\n  -H 'sec-ch-ua: \"Chromium\";v=\"154\", \"YaBrowser\";v=\"26.11\", \"Not A(Brand\";v=\"99\", \"Yowser\";v=\"2.5\"' \\\r\n  -H 'sec-ch-ua-mobile: ?0'"
+      },
+      "response": []
+    },
+    {
+      "name": "Создание заказа",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "[\r\n    {\r\n        \"productId\": 2402,\r\n        \"quantity\": 2\r\n    },\r\n    {\r\n        \"productId\": 2412,\r\n        \"quantity\": 41\r\n    }\r\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/orders",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "v1",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Детальная заказа",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "[\r\n    {\r\n        \"productId\": 2402,\r\n        \"quantity\": 2\r\n    },\r\n    {\r\n        \"productId\": 2412,\r\n        \"quantity\": 41\r\n    }\r\n]"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/orders/100",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "v1",
+            "orders",
+            "100"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Изменение статуса",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"confirmed\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/orders/10/status",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "v1",
+            "orders",
+            "10",
+            "status"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
