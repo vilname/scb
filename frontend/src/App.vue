@@ -8,6 +8,7 @@ import AppHeader from './components/layout/AppHeader.vue';
 import BasePagination from './components/ui/BasePagination.vue';
 import { api } from './api/client.ts';
 import type { Product, Pagination, Category, ActiveFilter } from './types/api';
+import BaseInput from "@/components/ui/BaseInput.vue";
 
 const products = ref<Product[]>([]);
 const pagination = ref<Pagination>({ page: 1, limit: 10, total: 0 });
@@ -15,6 +16,7 @@ const categories = ref<Category[]>([]);
 const isLoading = ref(true);
 const error = ref(null);
 const viewMode = ref('grid'); // 'grid' или 'list'
+const isMobileFiltersOpen = ref(false);
 
 const filters = ref<{
   page: number;
@@ -136,8 +138,19 @@ function onSortChange(newSort: string) {
 const lastOrderSummary = ref<{ itemsCount: number; total: number } | null>(null);
 
 function handleOrderCreated(payload: { itemsCount: number; total: number }) {
+  if (!lastOrderSummary.value) {
+    lastOrderSummary.value = { itemsCount: 0, total: 0 };
+  }
 
-  lastOrderSummary.value = payload;
+  console.log('itemsCount', lastOrderSummary)
+
+  lastOrderSummary.value.itemsCount += payload.itemsCount;
+  lastOrderSummary.value.total += payload.total;
+}
+
+function onSearchInput() {
+  filters.value.page = 1;
+  loadProducts();
 }
 </script>
 
@@ -148,11 +161,11 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
       <AppHeader :order-summary="lastOrderSummary" />
 
       <div class="mb-6 mt-8 flex  items-end">
-        <h1 class="text-h1 font-condensed font-bold text-neutral-900">
+        <h1 class="text-h1-mobile md:text-h1-tablet lg:text-h1 font-condensed font-bold text-neutral-900">
           Каталог металлопроката
         </h1>
-        <span class="text-neutral-500 font-body ml-4 mb-3 leading-normal">
-          {{ pagination.total }} товара
+        <span class="text-neutral-500 font-body ml-4 mb-1.5 md:mb-2 lg:mb-3 leading-normal">
+          {{ pagination.total }} <span class="hidden lg:inline-flex">товара</span>
         </span>
       </div>
 
@@ -164,10 +177,24 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
             :categories="categories"
             @apply:filters="onApplyFilters"
             @reset:filters="onResetFilters"
-            class="w-full lg:w-1/4 flex-shrink-0"
+            class="hidden lg:block w-full lg:w-1/4 flex-shrink-0"
         />
 
         <div class="flex-grow w-full min-w-0 flex flex-col gap-4">
+          <div class="block lg:hidden mb-2">
+            <BaseInput
+                v-model="filters.searchNameOrSku"
+                @keyup.enter="onSearchInput"
+                type="text"
+                placeholder="Наименование или артикул"
+            >
+              <template #iconLeft>
+                <svg class="h-5 w-5 text-neutral-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </template>
+            </BaseInput>
+          </div>
 
           <!-- ВЕРХНЯЯ ПАНЕЛЬ: Активные фильтры + Сортировка + Вид -->
           <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
@@ -181,11 +208,47 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
                 class="flex-grow"
             />
 
-            <div class="flex flex-wrap items-center gap-4 ml-auto">
-              <div class="flex items-center gap-2">
-                <span class="text-sm text-gray-500">Сортировка:</span>
+            <div class="flex flex-wrap items-center gap-4 lg:ml-auto navigation-panel max-lg:w-full max-lg:justify-between">
 
-                <!-- Выбор поля (sort) -->
+              <div class="flex items-center gap-2">
+                <button
+                    @click="isMobileFiltersOpen = true"
+                    class="lg:hidden flex items-center gap-2 px-4 py-2 border-2 border-neutral-200  text-sm font-medium whitespace-nowrap hover:bg-gray-50 transition-colors"
+                >
+                  <svg width="15" height="15" viewBox="0 0 5 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.57032 0.670361H2.86407M1.88907 0.670361H0.182816M4.57032 2.62036H2.37657M1.40157 2.62036H0.182816M4.57032 4.57036H3.35157M2.37657 4.57036H0.182816M2.86407 0.182861V1.15786M1.40157 2.13286V3.10786M3.35157 4.08286V5.05786" stroke-width="0.365625" stroke-linecap="round" stroke="#1D1F20"/>
+                  </svg>
+
+                  Фильтры
+                  <!-- Счётчик активных фильтров -->
+                  <span v-if="(Array.isArray(filters.categoryIds) ? filters.categoryIds.length : 0) + (Array.isArray(filters.status) ? filters.status.length : 0) + (filters.minPrice || filters.maxPrice ? 1 : 0) > 0" class="selected-lines text-xs px-1.5 py-0.5 rounded-sm ml-1">
+                  {{ (Array.isArray(filters.categoryIds) ? filters.categoryIds.length : 0) + (Array.isArray(filters.status) ? filters.status.length : 0) + (filters.minPrice || filters.maxPrice ? 1 : 0) }}
+                </span>
+                </button>
+
+                <div class="lg:hidden flex items-center gap-2">
+
+                  <!-- Выбор поля (sort) -->
+                  <select
+                      v-model="sortValue"
+                      class="text-sm bg-transparent font-medium text-neutral-900 focus:outline-none cursor-pointer px-4 py-2 default-border-2"
+                  >
+                    <option value="p.price:asc">Сначала дешевле</option>
+                    <option value="p.price:desc">Сначала дороже</option>
+                    <option value="p.name:asc">По названию (А-Я)</option>
+                    <option value="p.name:desc">По названию (Я-А)</option>
+                    <option value="p.stock:asc">По наименьшему остатку</option>
+                    <option value="p.stock:desc">По наибольшему остатку</option>
+                    <option value="category.name:asc">По названию каталога (А-Я)</option>
+                    <option value="category.name:desc">По названию каталога (Я-А)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="hidden lg:flex items-center gap-2">
+                <span class="hidden lg:block text-sm text-gray-500">Сортировка:</span>
+
+
                 <select
                     v-model="sortValue"
                     class="text-sm bg-transparent font-medium text-neutral-900 focus:outline-none cursor-pointer px-4 py-2 default-border-2"
@@ -201,7 +264,7 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
                 </select>
               </div>
 
-              <div class="flex border border-gray-300 overflow-hidden bg-white">
+              <div class="flex border border-gray-300 overflow-hidden ">
 
                 <button
                     @click="viewMode = 'grid'"
@@ -214,7 +277,7 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                   </svg>
-                  Карточки
+                  <span class="hidden lg:block">Карточки</span>
                 </button>
 
                 <div class="w-px bg-gray-300"></div>
@@ -230,7 +293,7 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
-                  Таблица
+                  <span class="hidden lg:block">Таблица</span>
                 </button>
               </div>
             </div>
@@ -243,7 +306,12 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
 
           <template v-else>
             <div v-if="viewMode === 'grid'" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-              <ProductCard v-for="product in products" :key="product.id" :product="product" />
+              <ProductCard
+                  v-for="product in products"
+                  :key="product.id"
+                  :product="product"
+                  @order-created="handleOrderCreated"
+              />
             </div>
 
             <ProductTable
@@ -265,6 +333,33 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
                 @order-created="handleOrderCreated"
             />
           </template>
+        </div>
+      </div>
+
+      <!-- МОБИЛЬНАЯ ШТОРКА С ФИЛЬТРАМИ -->
+      <div v-if="isMobileFiltersOpen" class="fixed inset-0 z-50 flex lg:hidden">
+        <!-- Затемнение фона -->
+        <div class="fixed inset-0 bg-black/50 transition-opacity" @click="isMobileFiltersOpen = false"></div>
+
+        <div class="relative w-[320px] max-w-[85%] bg-white h-full overflow-y-auto shadow-xl flex flex-col">
+          <!-- Шапка шторки с крестиком -->
+
+          <div class="p-4 flex-grow">
+            <div class="flex justify-end items-center pl-4 pb-4 border-b border-gray-200">
+              <button @click="isMobileFiltersOpen = false" class="p-1 text-gray-500 hover:text-black transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <SidebarFilters
+                v-model:filters="filters"
+                :categories="categories"
+                @apply:filters="(f) => { onApplyFilters(f); isMobileFiltersOpen = false; }"
+                @reset:filters="() => { onResetFilters(); isMobileFiltersOpen = false; }"
+                class="border-none p-0 shadow-none"
+            />
+          </div>
         </div>
       </div>
     </main>

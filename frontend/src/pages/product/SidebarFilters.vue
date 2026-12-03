@@ -60,22 +60,36 @@ function resetFilters() {
     </h2>
 
     <div class="mb-6 search-filter">
-      <label for="searchNameOrSku" class="search-filter--text-small">Поиск по наименованию или артикулу</label>
-      <div class="relative w-full">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+      <BaseInput
+          id="searchNameOrSku"
+          v-model="localFilters.searchNameOrSku"
+          label="Поиск по наименованию или артикулу"
+          type="text"
+          placeholder="Например, А500С или 40×20"
+      >
+        <template #iconLeft>
           <svg class="h-5 w-5 text-neutral-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-        </div>
+        </template>
+      </BaseInput>
 
-        <input
-            id="searchNameOrSku"
-            v-model="localFilters.searchNameOrSku"
-            type="text"
-            placeholder="Например, А500С или 40×20"
-            class="w-full border-2 border-neutral-200 search-filter--input pl-10 pr-3 py-2"
-        />
-      </div>
+<!--      <label for="searchNameOrSku" class="search-filter&#45;&#45;text-small">Поиск по наименованию или артикулу</label>-->
+<!--      <div class="relative w-full">-->
+<!--        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">-->
+<!--          <svg class="h-5 w-5 text-neutral-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">-->
+<!--            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />-->
+<!--          </svg>-->
+<!--        </div>-->
+
+<!--        <input-->
+<!--            id="searchNameOrSku"-->
+<!--            v-model="localFilters.searchNameOrSku"-->
+<!--            type="text"-->
+<!--            placeholder="Например, А500С или 40×20"-->
+<!--            class="w-full border-2 border-neutral-200 search-filter&#45;&#45;input pl-10 pr-3 py-2"-->
+<!--        />-->
+<!--      </div>-->
     </div>
 
     <!-- Категории -->

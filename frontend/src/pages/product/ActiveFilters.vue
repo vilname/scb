@@ -83,7 +83,7 @@ function removeFilter(filter) {
     <div
         v-for="filter in activeFiltersList"
         :key="filter.key"
-        class="flex items-center gap-1 bg-white active-filter--item px-3 py-1 text-[13px] font-sans text-neutral-900"
+        class="flex items-center gap-1  active-filter--item px-3 py-1 text-[13px] font-sans text-neutral-900"
     >
       <span>{{ filter.label }}</span>
       <button
