@@ -96,12 +96,12 @@ class ChangeStatusHandlerTest extends TestCase
         $product = $this->createMock(Product::class);
         $product->expects($this->once())
             ->method('addCountStock')
-            ->with(5); // Ожидаем +5
+            ->with('5'); // Ожидаем +5
 
         // 2. Создаём мок позиции заказа
         $orderItem = $this->createMock(OrderItem::class);
         $orderItem->method('getProduct')->willReturn($product);
-        $orderItem->method('getQuantity')->willReturn(5);
+        $orderItem->method('getQuantity')->willReturn('5');
 
         // 3. Создаём заказ с одной позицией
         $order = $this->createMock(Order::class);
@@ -128,37 +128,37 @@ class ChangeStatusHandlerTest extends TestCase
     }
 
     /**
-     * Подтверждаем заказ и убеждаемся что товар списывается со склада
+     * Попытка сделать недопустимый переход статуса должна выбрасывать исключение
      *
      * @return void
      */
-    public function testDecreasesStockWhenStatusChangesToConfirmed(): void
+    public function testThrowsExceptionOnInvalidStatusTransition(): void
     {
-        $product = $this->createMock(Product::class);
-        $product->expects($this->once())
-            ->method('downCountStock')
-            ->with(3);
-
-        $orderItem = $this->createMock(OrderItem::class);
-        $orderItem->method('getProduct')->willReturn($product);
-        $orderItem->method('getQuantity')->willReturn(3);
-
+        // 1. Мокаем заказ в статусе "Отгружен" (из него переходов нет)
         $order = $this->createMock(Order::class);
-        $order->method('getStatus')->willReturn(OrderStatus::DRAFT);
-        $order->method('getOrderItems')->willReturn(new ArrayCollection([$orderItem]));
-        $order->expects($this->once())
-            ->method('setStatus')
-            ->with(OrderStatus::CONFIRMED);
+        $order->method('getStatus')->willReturn(OrderStatus::SHIPPED);
 
         $this->orderRepository
             ->method('findWithItemsAndProductsForUpdate')
             ->willReturn($order);
 
+        // 2. Убеждаемся, что setStatus не будет вызван, так как должна быть ошибка
+        $order->expects($this->never())->method('setStatus');
+
+        // 3. Убеждаемся, что транзакция запустится (и откатится из-за исключения)
         $this->entityManager
+            ->expects($this->once())
             ->method('wrapInTransaction')
             ->willReturnCallback(fn($callback) => $callback());
 
+        // 4. Ожидаем исключение с нужным текстом
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessageIsOrContains(Constant::STATUS_NOT_BE_CHANGED);
+
+        // 5. Пытаемся перевести в CONFIRMED (что запрещено из SHIPPED)
         $command = new ChangeStatusCommand(['status' => OrderStatus::CONFIRMED->value]);
+
+        // 6. Запускаем
         $this->handler->handler(1, $command);
     }
 }
