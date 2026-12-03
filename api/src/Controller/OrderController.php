@@ -11,6 +11,7 @@ use App\Module\Order\Command\Create\CreateHandler;
 use App\Module\Order\Query\Element\ElementHandler;
 use App\Util\Abstract\CustomAbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Messenger\Exception\ExceptionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,6 +38,9 @@ class OrderController extends CustomAbstractController
         return $this->json($result);
     }
 
+    /**
+     * @throws ExceptionInterface
+     */
     #[Route('', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
@@ -74,7 +78,6 @@ class OrderController extends CustomAbstractController
         if (count($messages) !== 0) {
             return $this->json($messages, Response::HTTP_BAD_REQUEST);
         }
-
 
         try {
             $this->changeStatusHandler->handler($id, $command);

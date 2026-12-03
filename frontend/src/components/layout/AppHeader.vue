@@ -8,8 +8,14 @@ const props = defineProps({
 });
 
 const formattedSum = computed(() => {
-if (!props.orderSummary) return '';
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(props.orderSummary.total);
+  if (!props.orderSummary) return '';
+
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1
+  }).format(props.orderSummary.total);
 });
 </script>
 
@@ -80,7 +86,7 @@ if (!props.orderSummary) return '';
             <span class="hidden sm:inline">
               <span class="hidden lg:inline-block">поз.</span>
               ·
-              {{ formattedSum }} ₽
+              {{ formattedSum }}
             </span>
           </span>
           <span v-else class="hidden lg:inline-block">

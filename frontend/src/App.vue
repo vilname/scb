@@ -143,8 +143,8 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
     lastOrderSummary.value = { itemsCount: 0, total: 0 };
   }
 
-  lastOrderSummary.value.itemsCount += payload.itemsCount;
-  lastOrderSummary.value.total += payload.total;
+  lastOrderSummary.value.itemsCount = payload.itemsCount;
+  lastOrderSummary.value.total = payload.total;
 }
 
 function onSearchInput() {
@@ -281,7 +281,7 @@ async function loadMore() {
                 </select>
               </div>
 
-              <div class="flex border border-gray-300 overflow-hidden hidden sm:flex">
+              <div class="border border-gray-300 overflow-hidden hidden sm:flex">
 
                 <button
                     @click="viewMode = 'grid'"
