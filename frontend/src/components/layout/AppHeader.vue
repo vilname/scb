@@ -18,7 +18,7 @@ console.log('orderSummary', props.orderSummary)
 
 <template>
   <header class="w-full default-border-bottom-2">
-    <div class="container mx-auto px-4 h-16 flex items-center justify-between gap-6">
+    <div class="container mx-auto h-16 flex items-center justify-between gap-6">
 
       <div class="hidden max-lg:flex">
         <button

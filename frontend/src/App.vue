@@ -9,6 +9,7 @@ import BasePagination from './components/ui/BasePagination.vue';
 import { api } from './api/client.ts';
 import type { Product, Pagination, Category, ActiveFilter } from './types/api';
 import BaseInput from "@/components/ui/BaseInput.vue";
+import MobilePagination from "@/components/ui/MobilePagination.vue";
 
 const products = ref<Product[]>([]);
 const pagination = ref<Pagination>({ page: 1, limit: 10, total: 0 });
@@ -152,6 +153,24 @@ function onSearchInput() {
   filters.value.page = 1;
   loadProducts();
 }
+
+// пагинация на мобилке
+async function loadMore() {
+  isLoading.value = true;
+  try {
+    // Запрашиваем следующую страницу
+    const nextPage = pagination.value.page + 1;
+    const response = await api.getProducts({ ...filters.value, page: nextPage });
+
+    // Добавляем новые товары к существующим, а не заменяем их
+    products.value = [...products.value, ...response.data];
+    pagination.value = response.pagination;
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    isLoading.value = false;
+  }
+}
 </script>
 
 <template>
@@ -264,7 +283,7 @@ function onSearchInput() {
                 </select>
               </div>
 
-              <div class="flex border border-gray-300 overflow-hidden ">
+              <div class="flex border border-gray-300 overflow-hidden hidden sm:flex">
 
                 <button
                     @click="viewMode = 'grid'"
@@ -322,16 +341,28 @@ function onSearchInput() {
                 @order-created="handleOrderCreated"
             />
 
-            <!-- Пагинация -->
-            <BasePagination
-                :current-page="filters.page"
-                :total-pages="Math.ceil(pagination.total / pagination.limit)"
-                :limit="filters.limit"
-                :total-items="pagination.total"
-                @update:current-page="changePage"
-                @update:limit="changeLimit"
-                @order-created="handleOrderCreated"
-            />
+            <!-- ПАГИНАЦИЯ (Десктоп) -->
+            <div class="hidden md:block">
+              <BasePagination
+                  :current-page="filters.page"
+                  :total-pages="Math.ceil(pagination.total / pagination.limit)"
+                  :limit="filters.limit"
+                  :total-items="pagination.total"
+                  @update:current-page="changePage"
+                  @update:limit="changeLimit"
+                  @order-created="handleOrderCreated"
+              />
+            </div>
+
+            <!-- ПАГИНАЦИЯ (Мобилки и Планшеты) -->
+            <div class="block md:hidden">
+              <MobilePagination
+                  :shown-items="products.length"
+                  :total-items="pagination.total"
+                  :limit="pagination.limit"
+                  @show-more="loadMore"
+              />
+            </div>
           </template>
         </div>
       </div>
