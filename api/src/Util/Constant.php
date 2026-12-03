@@ -14,5 +14,5 @@ class Constant
     const string EXCEEDS_AVAILABLE_QUANTITY_EXCEPTION = 'Доступно только  %s %s';
     const string PRODUCT_IS_NOT_AVAILABLE_FOR_BUY = 'Товар не доступен для покупки';
     const string ORDER_NOT_FOUND_EXCEPTION = 'Заказ с id = %s не найден';
-
+    const string STATUS_NOT_BE_CHANGED = 'Статус изменить нельзя';
 }

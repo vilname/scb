@@ -14,7 +14,7 @@ enum OrderStatus: string
     public function unaccountedStatuses(): bool
     {
         return match ($this) {
-            self::DRAFT, self::CANCELLED => true,
+            self::CANCELLED => true,
             default => false,
         };
     }
@@ -34,4 +34,28 @@ enum OrderStatus: string
 
         return $outOrderStatus <=> $thisOrderStatus;
     }
+
+    /**
+     * Проверяет, можно ли перевести заказ из текущего статуса в новый
+     */
+    public function canTransitionTo(OrderStatus $newStatus): bool
+    {
+        return match ($this) {
+            // Из черновика можно отправить в обработку или отменить
+            self::DRAFT => in_array($newStatus, [self::PENDING, self::CANCELLED]),
+
+            // Из обработки можно подтвердить или отменить
+            self::PENDING => in_array($newStatus, [self::CONFIRMED, self::CANCELLED]),
+
+            // Из подтвержденного можно отгрузить или отменить (если еще не поздно)
+            self::CONFIRMED => in_array($newStatus, [self::SHIPPED, self::CANCELLED]),
+
+            // Отгруженный заказ менять нельзя (финальный статус)
+            self::SHIPPED => false,
+
+            // Отмененный заказ восстанавливать нельзя (или можно, если нужно)
+            self::CANCELLED => false,
+        };
+    }
+
 }

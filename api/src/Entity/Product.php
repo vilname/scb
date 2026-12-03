@@ -128,7 +128,6 @@ class Product
     public function addCountStock(string $quantity): void
     {
         $this->stock = bcadd($this->getStock(), $quantity, 1);
-        $this->getCategory()->incrementCount();
     }
 
     /**
@@ -141,6 +140,5 @@ class Product
         }
 
         $this->stock = bcsub($this->getStock(), $quantity, 1);
-        $this->getCategory()->decrementCount();
     }
 }

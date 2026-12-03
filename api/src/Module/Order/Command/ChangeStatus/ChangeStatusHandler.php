@@ -27,11 +27,22 @@ class ChangeStatusHandler
                 throw new Exception(sprintf(Constant::ORDER_NOT_FOUND_EXCEPTION, $id));
             }
 
-            if ($command->status === $order->getStatus()) {
+            if ($order->getStatus() === $command->status) {
                 return;
             }
 
+            if (!$order->getStatus()->canTransitionTo($command->status)) {
+                throw new Exception(Constant::STATUS_NOT_BE_CHANGED);
+            }
+
             $addOrDownStock = $order->getStatus()->addOrDownStock($command->status);
+
+            $order->setStatus($command->status);
+
+            // не нужно перемещать товар из заказа на склад или наоборот
+            if ($addOrDownStock === 0) {
+                return;
+            }
 
             foreach ($order->getOrderItems() as $orderItem) {
                 /** @var Product $product */
@@ -40,13 +51,10 @@ class ChangeStatusHandler
 
                 if ($addOrDownStock === 1) {
                     $product->addCountStock($quantity);
-                } else {
+                } else if ($addOrDownStock === -1) {
                     $product->downCountStock($quantity);
                 }
             }
-
-
-            $order->setStatus($command->status);
         });
     }
 }

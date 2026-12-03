@@ -48,7 +48,7 @@ class CreateHandler
 
             $dealerId = $arrCommand[0]->dealerId;
             $order = new Order();
-            $order->createMap($dealerId, OrderStatus::PENDING);
+            $order->createMap($dealerId, OrderStatus::DRAFT);
 
             $total = '0.0'; // итоговая цена заказа
             foreach ($arrCommand as $command) {
