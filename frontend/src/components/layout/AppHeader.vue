@@ -11,9 +11,6 @@ const formattedSum = computed(() => {
 if (!props.orderSummary) return '';
   return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(props.orderSummary.total);
 });
-
-console.log('orderSummary', props.orderSummary)
-
 </script>
 
 <template>

@@ -34,16 +34,11 @@ async function handleAddToOrder() {
   const qty = quantity.value;
   const result = await addToOrder(props.product, qty);
 
-  console.log('qty', qty)
-  console.log('result', result)
-
   if (result.success) {
     emit('order-created', {
       itemsCount: qty,
       total: result.itemTotal
     });
-
-    console.log('Событие order-created отправлено!');
   }
 }
 </script>

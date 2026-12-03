@@ -143,8 +143,6 @@ function handleOrderCreated(payload: { itemsCount: number; total: number }) {
     lastOrderSummary.value = { itemsCount: 0, total: 0 };
   }
 
-  console.log('itemsCount', lastOrderSummary)
-
   lastOrderSummary.value.itemsCount += payload.itemsCount;
   lastOrderSummary.value.total += payload.total;
 }
