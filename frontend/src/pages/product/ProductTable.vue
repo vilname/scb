@@ -105,6 +105,7 @@ async function handleAddToOrder(product) {
               v-model="productQuantities[product.id]"
               :max="product.stock"
               :unit="product.unit"
+              :step="product.unit === 'т' ? 0.1 : 1"
           />
 
         </td>

@@ -30,8 +30,8 @@ class Product
     #[ORM\Column(type: 'integer')]
     private int $price;
 
-    #[ORM\Column(type: 'integer', options: ['comment' => 'Количество на складе'])]
-    private int $stock;
+    #[ORM\Column(type: 'decimal', precision: 12, scale: 1, options: ['comment' => 'Количество на складе'])]
+    private string $stock;
 
     #[ORM\Column(length: 20, options: ['comment' => 'Единица измерения'])]
     private string $unit;
@@ -83,12 +83,12 @@ class Product
         $this->price = $price;
     }
 
-    public function getStock(): int
+    public function getStock(): string
     {
         return $this->stock;
     }
 
-    public function setStock(int $stock): void
+    public function setStock(string $stock): void
     {
         $this->stock = $stock;
     }
@@ -125,22 +125,22 @@ class Product
         return $this;
     }
 
-    public function addCountStock(int $count): void
+    public function addCountStock(string $quantity): void
     {
-        $this->setStock($this->getStock() + $count);
-        $this->getCategory()->setCount($this->getCategory()->getCount() + $count);
+        $this->stock = bcadd($this->getStock(), $quantity, 1);
+        $this->getCategory()->incrementCount();
     }
 
     /**
      * @throws Exception
      */
-    public function downCountStock(int $count): void
+    public function downCountStock(string $quantity): void
     {
-        $this->setStock($this->getStock() - $count);
-        $this->getCategory()->setCount($this->getCategory()->getCount() - $count);
-
-        if ($this->getStock() < 0) {
+        if (bccomp($this->getStock(), $quantity, 1) < 0) {
             throw new Exception(Constant::PRODUCT_LESS_THAN_ZERO_EXCEPTION);
         }
+
+        $this->stock = bcsub($this->getStock(), $quantity, 1);
+        $this->getCategory()->decrementCount();
     }
 }

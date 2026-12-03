@@ -32,14 +32,19 @@ class ChangeStatusHandler
             }
 
             $addOrDownStock = $order->getStatus()->addOrDownStock($command->status);
-            /** @var Product $product */
-            $product = $order->getOrderItems()[0]->getProduct();
-            $quantity = $order->getOrderItems()[0]->getQuantity();
-            if ($addOrDownStock === 1) {
-                $product->addCountStock($quantity);
-            } else {
-                $product->downCountStock($quantity);
+
+            foreach ($order->getOrderItems() as $orderItem) {
+                /** @var Product $product */
+                $product = $orderItem->getProduct();
+                $quantity = $orderItem->getQuantity();
+
+                if ($addOrDownStock === 1) {
+                    $product->addCountStock($quantity);
+                } else {
+                    $product->downCountStock($quantity);
+                }
             }
+
 
             $order->setStatus($command->status);
         });

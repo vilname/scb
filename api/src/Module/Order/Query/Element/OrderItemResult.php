@@ -9,7 +9,7 @@ use App\Entity\OrderItem;
 class OrderItemResult
 {
     public int $id;
-    public int $quantity;
+    public string $quantity;
     public int $price;
     public ProductResult $product;
 

@@ -10,6 +10,8 @@ use App\Module\Order\Event\CreateOrderEvent;
 use App\Module\Order\Repository\ProductRepository;
 use App\Util\Constant;
 use App\Util\Enum\OrderStatus;
+use App\Util\Enum\ProductStatus;
+use App\Util\Helper\StringHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Component\Messenger\Exception\ExceptionInterface;
@@ -41,24 +43,32 @@ class CreateHandler
             foreach ($products as $product) {
                 $productsWithKeyId[$product->getId()] = $product;
             }
+
             $products = null;
 
             $dealerId = $arrCommand[0]->dealerId;
             $order = new Order();
             $order->createMap($dealerId, OrderStatus::PENDING);
 
-            $total = 0;
+            $total = '0.0'; // итоговая цена заказа
             foreach ($arrCommand as $command) {
                 $product = $productsWithKeyId[$command->productId];
-                $product->downCountStock($command->quantity);
 
-                $total += $product->getPrice() * $command->quantity;
+                // Разрешаем покупать продукты только те которые имеют статус ACTIVE
+                if ($product->getStatus() !== ProductStatus::ACTIVE) {
+                    throw new Exception(Constant::PRODUCT_IS_NOT_AVAILABLE_FOR_BUY);
+                }
 
-                if ($product->getStock() < $command->quantity) {
-                    $message = sprintf(Constant::EXCEEDS_AVAILABLE_QUANTITY_EXCEPTION, $product->getStock(), $product->getUnit());
+                $itemTotal = bcmul((string) $product->getPrice(), $command->quantity, 1);
+                $total = bcadd($total, $itemTotal, 1);
+
+                if (bccomp($product->getStock(), $command->quantity, 1) < 0) {
+                    $message = sprintf(Constant::EXCEEDS_AVAILABLE_QUANTITY_EXCEPTION, StringHelper::rTrimZeros($product->getStock()), $product->getUnit());
 
                     throw new Exception($message);
                 }
+
+                $product->downCountStock($command->quantity);
 
                 $orderItem = new OrderItem();
                 $orderItem->createMap($command, $product);

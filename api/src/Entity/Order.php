@@ -29,8 +29,8 @@ class Order
     #[ORM\Column(enumType: OrderStatus::class)]
     private OrderStatus $status;
 
-    #[ORM\Column(type: 'integer', options: ['default' => 0])]
-    private int $total = 0;
+    #[ORM\Column(type: 'decimal', precision: 12, scale: 1, options: ['default' => 0])]
+    private string $total;
 
     /**
      * @var Collection<int, OrderItem>
@@ -83,12 +83,12 @@ class Order
         $this->status = $status;
     }
 
-    public function getTotal(): int
+    public function getTotal(): string
     {
         return $this->total;
     }
 
-    public function setTotal(int $total): void
+    public function setTotal(string $total): void
     {
         $this->total = $total;
     }

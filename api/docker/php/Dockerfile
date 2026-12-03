@@ -11,7 +11,7 @@ RUN apk add --no-cache \
     $PHPIZE_DEPS
 
 # Установка расширений PHP
-RUN docker-php-ext-install pdo_mysql zip intl
+RUN docker-php-ext-install pdo_mysql zip intl bcmath
 
 RUN pecl install rdkafka \
     && docker-php-ext-enable rdkafka

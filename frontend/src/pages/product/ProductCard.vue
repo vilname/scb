@@ -73,21 +73,22 @@ async function handleAddToOrder() {
 
       <div class="mt-auto pt-4 flex items-end justify-between gap-2">
         <QuantityInput
-            v-if="!isOutOfStock"
+            v-if="product.status === 'active'"
             v-model="quantity"
             :max="props.product.stock"
             :unit="props.product.unit"
+            :step="product.unit === 'т' ? 0.1 : 1"
         />
 
         <button
             class="flex-grow text-white h-10 flex items-center justify-center btn-blue hover:opacity-90 transition-opacity font-medium disabled:opacity-50"
-            :class="{ 'w-full': isOutOfStock }"
-            :disabled="isOutOfStock || isSubmitting"
+            :class="{ 'w-full': product.status !== 'active' }"
+            :disabled="product.status !== 'active' || isSubmitting"
             @click="handleAddToOrder"
         >
-          <span v-if="isOutOfStock">Нет в наличии</span>
+          <span v-if="product.status === 'active'">В заказ</span>
           <span v-else-if="isSubmitting">Отправка...</span>
-          <span v-else>В заказ</span>
+          <span v-else>Нет в наличии </span>
         </button>
       </div>
     </div>

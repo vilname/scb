@@ -24,8 +24,8 @@ class OrderItem
     #[ORM\JoinColumn(nullable: false)]
     private Product $product;
 
-    #[ORM\Column(type: 'integer', options: ['default' => 0])]
-    private int $quantity = 0;
+    #[ORM\Column(type: 'decimal', precision: 12, scale: 1, options: ['default' => '0'])]
+    private string $quantity = '0';
 
     #[ORM\Column(type: 'integer', options: ['default' => 0])]
     private int $price = 0;
@@ -60,12 +60,12 @@ class OrderItem
         $this->product = $product;
     }
 
-    public function getQuantity(): int
+    public function getQuantity(): string
     {
         return $this->quantity;
     }
 
-    public function setQuantity(int $quantity): void
+    public function setQuantity(string $quantity): void
     {
         $this->quantity = $quantity;
     }

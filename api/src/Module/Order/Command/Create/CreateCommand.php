@@ -18,13 +18,19 @@ class CreateCommand implements CommandQueryInterface
     public ?int $productId;
 
     #[Assert\NotBlank]
+    #[Assert\Regex(
+        pattern: '/^\d+([.,]\d{1,3})?$/',
+        message: 'Количество должно быть числом с не более чем 3 знаками после запятой'
+    )]
     #[Assert\Positive(message: Constant::POSITIVE_ERROR_MESSAGE)]
-    public ?int $quantity;
+    public ?string $quantity;
 
     public function __construct(array $data)
     {
         $this->dealerId = Constant::DEALER_ID;
         $this->productId = !empty($data['productId']) ? intval($data['productId']) : null;
-        $this->quantity = !empty($data['quantity']) ? intval($data['quantity']) : null;
+        $this->quantity  = isset($data['quantity']) && $data['quantity'] !== ''
+            ? str_replace(',', '.', (string) $data['quantity'])
+            : null;
     }
 }

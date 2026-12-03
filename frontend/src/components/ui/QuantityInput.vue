@@ -4,29 +4,36 @@ import { computed } from 'vue';
 const props = defineProps({
   modelValue: { type: Number, required: true },
   max: { type: Number, default: Infinity },
-  unit: { type: String, default: '' }
+  unit: { type: String, default: '' },
+  step: { type: Number, default: 1 }
 });
 
 const emit = defineEmits(['update:modelValue']);
+
+const formatQty = (val) => {
+  return Number(val.toFixed(1));
+};
 
 const quantity = computed({
   get() {
     return props.modelValue ?? 1;
   },
   set(newValue) {
-    emit('update:modelValue', newValue);
+    emit('update:modelValue', formatQty(newValue));
   }
 });
 
+const minValue = computed(() => props.step < 1 ? props.step : 1);
+
 function decrease() {
-  if (quantity.value > 1) {
-    quantity.value--;
+  if (quantity.value > minValue.value) {
+    quantity.value = formatQty(quantity.value - props.step);
   }
 }
 
 function increase() {
   if (quantity.value < props.max) {
-    quantity.value++;
+    quantity.value = formatQty(quantity.value + props.step);
   }
 }
 </script>
@@ -36,7 +43,7 @@ function increase() {
     <button
         @click="decrease"
         class="px-3 h-full hover:bg-gray-100 text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-        :disabled="quantity <= 1"
+        :disabled="quantity <= minValue"
         type="button"
     >-</button>
 

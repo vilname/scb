@@ -27,7 +27,7 @@ class CategoryProductFixtures extends Fixture
 
         $manager->flush();
 
-        $units = ['шт', 'кг', 'л', 'упак'];
+        $units = ['шт', 'т', 'л', 'упак'];
         $statuses = [ProductStatus::ACTIVE, ProductStatus::ARCHIVED, ProductStatus::OUT_OF_STOCK];
 
         for ($i = 1; $i <= 1200; $i++) {
@@ -39,12 +39,16 @@ class CategoryProductFixtures extends Fixture
 
             $product->setPrice(random_int(1100, 100000));
 
-            $product->setStock(random_int(0, 100));
+            $unit = $units[array_rand($units)];
+            $product->setUnit($unit);
 
-            $product->setUnit($units[array_rand($units)]);
+            $stock = $unit === 'т'
+                ? number_format(random_int(0, 100_000) / 1000, 1, '.', '')
+                : (string) random_int(0, 100);
+            $product->setStock($stock);
+
+
             $product->setStatus($statuses[array_rand($statuses)]);
-
-
             $product->setCategory($category);
 
             $category->incrementCount();

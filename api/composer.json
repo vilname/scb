@@ -20,7 +20,8 @@
         "symfony/serializer": "7.4.*",
         "symfony/validator": "7.4.*",
         "symfony/yaml": "7.4.*",
-        "ufo-tech/kafka-messenger": "^1.0"
+        "ufo-tech/kafka-messenger": "^1.0",
+        "ext-bcmath": "*"
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.3",
